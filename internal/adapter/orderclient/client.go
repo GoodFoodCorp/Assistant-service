@@ -50,7 +50,7 @@ func (c *Client) RecentOrders(ctx context.Context, token string) ([]domain.Order
 	if err != nil {
 		return nil, fmt.Errorf("order-service unreachable: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("order-service returned %d", resp.StatusCode)

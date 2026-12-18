@@ -42,7 +42,7 @@ func (c *Client) ListRestaurants(ctx context.Context) ([]domain.RestaurantSummar
 	if err != nil {
 		return nil, fmt.Errorf("franchise-service unreachable: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("franchise-service returned %d", resp.StatusCode)
 	}
@@ -118,7 +118,7 @@ func (c *Client) get(ctx context.Context, path string, out any, clientIP ...stri
 	if err != nil {
 		return fmt.Errorf("franchise-service unreachable: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= 300 {
 		return fmt.Errorf("franchise-service returned %d", resp.StatusCode)
 	}
