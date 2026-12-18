@@ -255,7 +255,7 @@ func unionWords(base map[string]bool, extra ...string) map[string]bool {
 
 func wordsOf(text string) []string {
 	return strings.FieldsFunc(foldAccents(strings.ReplaceAll(text, "'", "")), func(r rune) bool {
-		return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9')
+		return (r < 'a' || r > 'z') && (r < '0' || r > '9')
 	})
 }
 

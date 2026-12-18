@@ -856,7 +856,7 @@ func namedByCustomer(list []domain.RestaurantSummary, chosen int, customerText, 
 // not part of every restaurant's name.
 func distinguishingWords(list []domain.RestaurantSummary, chosen int) []string {
 	words := func(name string) []string {
-		return strings.FieldsFunc(foldAccents(name), func(r rune) bool { return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9') })
+		return strings.FieldsFunc(foldAccents(name), func(r rune) bool { return (r < 'a' || r > 'z') && (r < '0' || r > '9') })
 	}
 	inEvery := map[string]bool{}
 	for _, w := range words(list[0].Name) {
@@ -925,7 +925,7 @@ var yesWords = map[string]bool{
 
 func isPlainYes(text string) bool {
 	words := strings.FieldsFunc(foldAccents(strings.ReplaceAll(text, "'", "")), func(r rune) bool {
-		return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9')
+		return (r < 'a' || r > 'z') && (r < '0' || r > '9')
 	})
 	if len(words) == 0 || len(words) > 4 {
 		return false

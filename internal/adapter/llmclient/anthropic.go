@@ -106,7 +106,7 @@ func (c *anthropicClient) Complete(ctx context.Context, messages []domain.Messag
 	if err != nil {
 		return domain.CompletionResult{}, fmt.Errorf("AI endpoint unreachable: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	var out anthropicResponse
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {

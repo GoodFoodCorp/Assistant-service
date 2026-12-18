@@ -246,7 +246,7 @@ func (c *Client) send(ctx context.Context, payload chatRequest, out *chatRespons
 	if err != nil {
 		return 0, fmt.Errorf("AI endpoint unreachable: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
 		return 0, fmt.Errorf("invalid AI endpoint response: %w", err)
