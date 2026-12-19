@@ -33,3 +33,28 @@ func TestFile_RoundTripPrivateAndClearable(t *testing.T) {
 	got, _ = f.Load()
 	assert.Nil(t, got)
 }
+
+func TestFile_ErrorPaths(t *testing.T) {
+	dir := t.TempDir()
+
+	corrupt := NewFile(filepath.Join(dir, "corrupt.json"))
+	require.NoError(t, os.WriteFile(corrupt.path, []byte("{nope"), 0o600))
+	_, err := corrupt.Load()
+	assert.Error(t, err, "a corrupt file is reported, not silently ignored")
+
+	// A directory where the file should be: reading it fails with something other than "not exist".
+	asDir := NewFile(filepath.Join(dir, "isdir"))
+	require.NoError(t, os.Mkdir(asDir.path, 0o700))
+	_, err = asDir.Load()
+	assert.Error(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(asDir.path, "x"), []byte("x"), 0o600))
+	assert.Error(t, asDir.Clear(), "removing a non-empty directory fails")
+
+	// Parent is a regular file: MkdirAll fails.
+	blocker := filepath.Join(dir, "blocker")
+	require.NoError(t, os.WriteFile(blocker, []byte("x"), 0o600))
+	assert.Error(t, NewFile(filepath.Join(blocker, "ai.json")).Save(application.AISettings{Provider: "demo"}))
+
+	// Clearing a file that does not exist is not an error.
+	assert.NoError(t, NewFile(filepath.Join(dir, "absent.json")).Clear())
+}

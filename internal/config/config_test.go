@@ -43,3 +43,49 @@ func TestLoad_RejectsBadTimeout(t *testing.T) {
 		}
 	}
 }
+
+func TestLoad_RequiresJWTSecret(t *testing.T) {
+	t.Setenv("JWT_SECRET", "")
+	t.Setenv("AI_TIMEOUT_SECONDS", "")
+	if _, err := Load(); err == nil {
+		t.Fatal("a missing JWT_SECRET must be refused")
+	}
+}
+
+func TestLoad_DefaultsAndOverrides(t *testing.T) {
+	t.Setenv("JWT_SECRET", "s")
+	t.Setenv("AI_TIMEOUT_SECONDS", "")
+	for _, k := range []string{"PORT", "ASSISTANT_HISTORY_KEY", "CHAT_MESSAGES_PER_MINUTE", "CHAT_MESSAGES_BURST", "LOG_LEVEL"} {
+		t.Setenv(k, "")
+	}
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Port != "8093" || cfg.HistoryKey != "s" || cfg.ChatPerMinute != 12 || cfg.ChatBurst != 6 || cfg.LogLevel != "info" {
+		t.Errorf("defaults wrong: %+v", cfg)
+	}
+
+	t.Setenv("PORT", "9000")
+	t.Setenv("ASSISTANT_HISTORY_KEY", "hk")
+	t.Setenv("CHAT_MESSAGES_PER_MINUTE", "30")
+	t.Setenv("CHAT_MESSAGES_BURST", "abc")
+	cfg, err = Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Port != "9000" || cfg.HistoryKey != "hk" || cfg.ChatPerMinute != 30 || cfg.ChatBurst != 6 {
+		t.Errorf("overrides wrong: %+v", cfg)
+	}
+}
+
+func TestGetEnvInt_IgnoresNonPositive(t *testing.T) {
+	t.Setenv("X_INT", "-3")
+	if got := getEnvInt("X_INT", 7); got != 7 {
+		t.Errorf("got %d", got)
+	}
+	t.Setenv("X_INT", "4")
+	if got := getEnvInt("X_INT", 7); got != 4 {
+		t.Errorf("got %d", got)
+	}
+}
