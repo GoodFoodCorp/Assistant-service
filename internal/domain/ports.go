@@ -44,3 +44,19 @@ type PaymentMethodsProvider interface {
 type AddressProvider interface {
 	DefaultAddress(ctx context.Context, token string) (string, error)
 }
+
+// RestaurantsProvider lists the active restaurants from franchise-service
+// (public endpoint), so a customer who is not on a restaurant's page can still
+// order by naming one.
+type RestaurantsProvider interface {
+	ListRestaurants(ctx context.Context) ([]RestaurantSummary, error)
+}
+
+// DeliveryChecker asks franchise-service, before an order is proposed, whether
+// the restaurant can deliver this address now, and what the address really is.
+type DeliveryChecker interface {
+	Quote(ctx context.Context, restaurantID, address string) (*DeliveryQuote, error)
+	// SuggestAddresses returns the matching street addresses, best first.
+	// clientIP is the customer's: the lookup is rate limited per client.
+	SuggestAddresses(ctx context.Context, text, clientIP string) ([]string, error)
+}

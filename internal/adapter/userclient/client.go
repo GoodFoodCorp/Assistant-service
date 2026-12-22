@@ -42,7 +42,7 @@ func (c *Client) DefaultAddress(ctx context.Context, token string) (string, erro
 	if err != nil {
 		return "", fmt.Errorf("user-service unreachable: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode >= 300 {
 		return "", fmt.Errorf("user-service returned %d", resp.StatusCode)

@@ -45,7 +45,7 @@ func (c *Client) MenuForRestaurant(ctx context.Context, restaurantID string) ([]
 	if err != nil {
 		return nil, fmt.Errorf("menu-service unreachable: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("menu-service returned %d", resp.StatusCode)
