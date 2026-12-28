@@ -181,7 +181,7 @@ func newDownstream(t *testing.T) (*downstream, config.Config) {
 	d.orders = func(w http.ResponseWriter) {
 		writeJSON(w, []map[string]any{
 			{"id": "old00000-0000-0000-0000-000000000000", "status": "DELIVERED", "total_amount_cents": 900, "placed_at": "2026-01-01T10:00:00Z", "items": []map[string]any{{"menu_item_name": "Cola"}}},
-			{"id": "abcd1234-0000-0000-0000-000000000000", "status": "PREPARING", "total_amount_cents": 1350, "placed_at": "2026-02-01T10:00:00Z", "items": []map[string]any{{"menu_item_name": "Pizza Margherita"}, {"menu_item_name": "Cola"}}},
+			{"id": "abcd1234-0000-0000-0000-0000005f2e91", "status": "PREPARING", "total_amount_cents": 1350, "placed_at": "2026-02-01T10:00:00Z", "items": []map[string]any{{"menu_item_name": "Pizza Margherita"}, {"menu_item_name": "Cola"}}},
 		})
 	}
 	d.menu = func(w http.ResponseWriter) { writeJSON(w, defaultMenu) }

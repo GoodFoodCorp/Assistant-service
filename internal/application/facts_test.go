@@ -14,9 +14,9 @@ func TestOrderStatusLabel(t *testing.T) {
 }
 
 func TestShortID(t *testing.T) {
-	assert.Equal(t, "12345678", shortID("1234567890abcdef"))
-	assert.Equal(t, "abc", shortID("abc"))
-	assert.Equal(t, "12345678", shortID("12345678"))
+	assert.Equal(t, "ABCDEF", shortID("1234567890abcdef"))
+	assert.Equal(t, "ABC", shortID("abc"))
+	assert.Equal(t, "345678", shortID("12345678"))
 }
 
 func TestFindMenuItem(t *testing.T) {

@@ -86,12 +86,12 @@ func TestGuardLetsRealOrderIDsThroughButNotInventedOnes(t *testing.T) {
 	// Regression: "combien j'ai dépensé ?" listed the customer's real orders and
 	// was blocked as a "fake confirmation" because it contained order ids.
 	uc, llm, orders, _, _, _ := setup()
-	orders.orders = []domain.OrderSummary{{ID: "8a98b038-aaaa", Status: "DELIVERED", TotalAmountCents: 1299, ItemNames: []string{"Burger"}}}
+	orders.orders = []domain.OrderSummary{{ID: "d3300005-0000-4000-8000-0000005f2e91", Status: "DELIVERED", TotalAmountCents: 1299, ItemNames: []string{"Burger"}}}
 
-	llm.result = domain.CompletionResult{Content: "Tu as dépensé 12.99€ avec la commande #8a98b038, livrée."}
+	llm.result = domain.CompletionResult{Content: "Tu as dépensé 12.99€ avec la commande #5F2E91, livrée."}
 	out, err := uc.SendMessage(context.Background(), customer, SendMessageInput{Messages: []domain.Message{{Role: domain.RoleUser, Content: "combien j'ai dépensé ?"}}})
 	require.NoError(t, err)
-	assert.Contains(t, out.Content, "#8a98b038", "a real id is data, not a fabrication")
+	assert.Contains(t, out.Content, "#5F2E91", "a real id is data, not a fabrication")
 
 	llm.result = domain.CompletionResult{Content: "Voilà, c'est la commande #deadbeef."}
 	out, err = uc.SendMessage(context.Background(), customer, SendMessageInput{Messages: []domain.Message{{Role: domain.RoleUser, Content: "et l'autre ?"}}})
@@ -101,8 +101,8 @@ func TestGuardLetsRealOrderIDsThroughButNotInventedOnes(t *testing.T) {
 
 func TestGuardCatchesTheInterfacesSuccessMessageBeingReplayed(t *testing.T) {
 	uc, llm, orders, _, _, _ := setup()
-	orders.orders = []domain.OrderSummary{{ID: "8a98b038-aaaa", Status: "CONFIRMED", ItemNames: []string{"Burger"}}}
-	llm.result = domain.CompletionResult{Content: "Commande passée avec succès ! Numéro de commande #8a98b038."}
+	orders.orders = []domain.OrderSummary{{ID: "d3300005-0000-4000-8000-0000005f2e91", Status: "CONFIRMED", ItemNames: []string{"Burger"}}}
+	llm.result = domain.CompletionResult{Content: "Commande passée avec succès ! Numéro de commande #5F2E91."}
 
 	out, err := uc.SendMessage(context.Background(), customer, SendMessageInput{Messages: []domain.Message{{Role: domain.RoleUser, Content: "merci"}}})
 	require.NoError(t, err)
@@ -533,7 +533,7 @@ func TestStatusQuestionsMayUseTheWordConfirmed(t *testing.T) {
 	for _, q := range []string{"où en est ma commande ?", "c'est quoi ma dernière commande ?", "je veux annuler ma commande", "suivi de ma livraison", "j'ai pas reçu ma commande"} {
 		t.Run(q, func(t *testing.T) {
 			uc, llm, orders, _, _, _ := setup()
-			orders.orders = []domain.OrderSummary{{ID: "8a98b038-aaaa", Status: "CONFIRMED", ItemNames: []string{"Burger"}}}
+			orders.orders = []domain.OrderSummary{{ID: "d3300005-0000-4000-8000-0000005f2e91", Status: "CONFIRMED", ItemNames: []string{"Burger"}}}
 			llm.result = domain.CompletionResult{Content: "Ta dernière commande est confirmée et payée, mais pas encore en préparation."}
 			out, err := uc.SendMessage(context.Background(), customer, SendMessageInput{Messages: []domain.Message{{Role: domain.RoleUser, Content: q}}})
 			require.NoError(t, err)
@@ -546,7 +546,7 @@ func TestTheSameWordsAreStillBlockedWhenNobodyAskedAboutAnOrder(t *testing.T) {
 	for _, q := range []string{"oui", "commande-moi un burger deluxe", "un burger chez moi", "ok vas-y"} {
 		t.Run(q, func(t *testing.T) {
 			uc, llm, orders, _, _, _ := setup()
-			orders.orders = []domain.OrderSummary{{ID: "8a98b038-aaaa", Status: "CONFIRMED", ItemNames: []string{"Burger"}}}
+			orders.orders = []domain.OrderSummary{{ID: "d3300005-0000-4000-8000-0000005f2e91", Status: "CONFIRMED", ItemNames: []string{"Burger"}}}
 			llm.result = domain.CompletionResult{Content: "Parfait, ta commande est confirmée !"}
 			out, err := uc.SendMessage(context.Background(), customer, SendMessageInput{Messages: []domain.Message{{Role: domain.RoleUser, Content: q}}})
 			require.NoError(t, err)
@@ -557,7 +557,7 @@ func TestTheSameWordsAreStillBlockedWhenNobodyAskedAboutAnOrder(t *testing.T) {
 
 func TestAStatusAnswerWithAnInventedIdIsStillBlocked(t *testing.T) {
 	uc, llm, orders, _, _, _ := setup()
-	orders.orders = []domain.OrderSummary{{ID: "8a98b038-aaaa", Status: "CONFIRMED", ItemNames: []string{"Burger"}}}
+	orders.orders = []domain.OrderSummary{{ID: "d3300005-0000-4000-8000-0000005f2e91", Status: "CONFIRMED", ItemNames: []string{"Burger"}}}
 	llm.result = domain.CompletionResult{Content: "Ta commande #deadbeef est confirmée."}
 	out, err := uc.SendMessage(context.Background(), customer, SendMessageInput{Messages: []domain.Message{{Role: domain.RoleUser, Content: "où en est ma commande ?"}}})
 	require.NoError(t, err)

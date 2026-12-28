@@ -1008,9 +1008,7 @@ func findMenuItem(menu []domain.MenuItemSummary, name string) *domain.MenuItemSu
 	return nil
 }
 
+// shortID is the order number the apps show: the end of the id, upper case.
 func shortID(id string) string {
-	if len(id) > 8 {
-		return id[:8]
-	}
-	return id
+	return strings.ToUpper(id[max(0, len(id)-6):])
 }

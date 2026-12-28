@@ -88,7 +88,7 @@ func TestChatPlainReplyThroughRealLLMClient(t *testing.T) {
 	sys := c.system()
 	assert.Contains(t, sys, "Pizza Margherita", "the restaurant's menu is in the prompt")
 	assert.Contains(t, sys, "12 rue des Lilas, 69001 Lyon", "the default address is in the prompt")
-	assert.Contains(t, sys, "#abcd1234", "the customer's recent orders are in the prompt")
+	assert.Contains(t, sys, "#5F2E91", "the customer's recent orders are in the prompt")
 	assert.Len(t, c.Tools, 1, "propose_order is offered when a menu is in view")
 
 	// The customer's own JWT is forwarded to the services that hold their data.
@@ -164,10 +164,10 @@ func TestChatReplyFiltering(t *testing.T) {
 	}
 
 	t.Run("a customer's own order id is not flagged", func(t *testing.T) {
-		llm := newFakeLLM(t, alwaysText("Votre commande #abcd1234 est en préparation."))
+		llm := newFakeLLM(t, alwaysText("Votre commande #5F2E91 est en préparation."))
 		s := start(t, llm, stackOpts{})
 		r := s.chat(t, token(t, "c"), restoID, user("Où en est ma commande ?"))
-		assert.Equal(t, "Votre commande #abcd1234 est en préparation.", r.json(t)["content"])
+		assert.Equal(t, "Votre commande #5F2E91 est en préparation.", r.json(t)["content"])
 	})
 }
 
